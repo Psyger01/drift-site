@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRIFT — Creative Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --accent:#f1b497;--cream:#f0ebe2;--dark:#1c1b18;
+  --fd:'Bodoni Moda',Georgia,serif;
+  --fb:'DM Sans',system-ui,sans-serif;
+  --fm:'Space Mono',monospace;
+  --mx:-999px;--my:-999px;--bw:190px;--bh:190px;
+}
+html,body{height:100%;overflow:hidden}
+body{background:#1a1918;font-family:var(--fb);-webkit-font-smoothing:antialiased}
+
+#gl{position:fixed;inset:0;z-index:1}
+
+/* ═══ LANDING OVERLAY ═══ */
+.landing-overlay{
+  position:fixed;inset:0;z-index:10;
+  background-color:rgba(200,196,188,0.6);
+  background-image:
+    linear-gradient(rgba(170,166,158,0.45) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(170,166,158,0.45) 1px,transparent 1px);
+  background-size:24px 24px;
+  backdrop-filter:grayscale(1) contrast(1.2) brightness(0.82);
+  -webkit-backdrop-filter:grayscale(1) contrast(1.2) brightness(0.82);
+  -webkit-mask-image:radial-gradient(ellipse var(--bw) var(--bh) at var(--mx) var(--my),transparent 0%,transparent 52%,rgba(0,0,0,.2) 70%,black 100%);
+  mask-image:radial-gradient(ellipse var(--bw) var(--bh) at var(--mx) var(--my),transparent 0%,transparent 52%,rgba(0,0,0,.2) 70%,black 100%);
+  transition:opacity 1s ease;
+}
+.landing-overlay.hidden{opacity:0;pointer-events:none}
+
+/* ═══ NAV ═══ */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:28px 40px;display:flex;justify-content:space-between;align-items:center}
+.nav-logo{font-family:var(--fb);font-size:.85rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--cream)}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{font-family:var(--fb);font-size:.6rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--cream);display:flex;align-items:center;gap:6px;cursor:inherit}
+.nav-links a .dot{width:5px;height:5px;border-radius:50%;border:1px solid rgba(240,235,226,.35)}
+.nav-pill{padding:10px 22px;border:1px solid rgba(240,235,226,.35);border-radius:40px;transition:background .3s,color .3s}
+.nav-pill:hover{background:var(--cream);color:var(--dark)}
+
+/* ═══ LANDING CONTENT ═══ */
+.landing-content{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;transition:opacity .7s ease}
+.landing-content.hidden{opacity:0}
+.hero-title{
+  font-family:var(--fd);font-size:clamp(3rem,8.5vw,9rem);
+  font-weight:400;font-style:italic;color:var(--cream);
+  letter-spacing:-.03em;line-height:.92;text-align:center;
+  text-shadow:0 2px 60px rgba(0,0,0,.18);
+}
+.hero-cta{margin-top:clamp(28px,5vh,55px);pointer-events:auto;cursor:inherit}
+.hero-cta a{
+  display:inline-block;padding:14px 34px;border:1px solid rgba(241,180,151,.45);border-radius:40px;
+  font-family:var(--fb);font-size:.58rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--cream);text-decoration:none;background:rgba(241,180,151,.12);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:background .3s,border-color .3s,transform .3s;cursor:none;
+}
+.hero-cta a:hover{background:rgba(241,180,151,.28);border-color:var(--accent);transform:scale(1.06)}
+
+/* ═══ LANDING BOTTOM ═══ */
+.landing-bottom{position:fixed;bottom:0;left:0;right:0;z-index:50;padding:0 40px 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;transition:opacity .7s ease}
+.landing-bottom.hidden{opacity:0;pointer-events:none}
+.landing-bottom h2{font-family:var(--fd);font-size:clamp(1.1rem,2vw,1.7rem);font-weight:400;font-style:italic;line-height:1.3;color:var(--cream);max-width:360px}
+.landing-bottom .copy{font-family:var(--fm);font-size:.4rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,235,226,.35);margin-top:14px}
+.lb-right{max-width:340px}
+.lb-right h3{font-family:var(--fb);font-size:.52rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;margin-bottom:10px;color:var(--cream)}
+.lb-right p{font-size:.72rem;line-height:1.7;color:rgba(240,235,226,.55);font-weight:300}
+
+/* ═══ GALLERY UI ═══ */
+.gallery-ui{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:0;transition:opacity .9s ease .4s}
+.gallery-ui.visible{opacity:1}
+.g-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.g-label{font-family:var(--fb);font-size:.52rem;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:rgba(240,235,226,.6);margin-bottom:14px}
+.g-title{font-family:var(--fd);font-size:clamp(2.8rem,6.5vw,6.5rem);font-weight:400;color:var(--cream);letter-spacing:-.02em;line-height:.95}
+.g-btn{margin-top:22px;pointer-events:auto;cursor:inherit}
+.g-btn a{display:inline-block;padding:12px 28px;border:1px solid rgba(241,180,151,.35);border-radius:40px;font-family:var(--fb);font-size:.52rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--cream);text-decoration:none;background:rgba(241,180,151,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .3s;cursor:inherit}
+.g-btn a:hover{background:rgba(241,180,151,.22)}
+.g-nav{position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 40px}
+.g-nav-side{display:flex;align-items:center;gap:14px;pointer-events:auto;cursor:inherit}
+.g-nav-side .lbl{font-family:var(--fb);font-size:.45rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:rgba(240,235,226,.4)}
+.g-nav-side .nm{font-family:var(--fd);font-size:clamp(1.1rem,2.3vw,2rem);font-weight:400;font-style:italic;color:var(--cream);cursor:inherit}
+.g-arrow{width:34px;height:34px;border-radius:50%;border:1px solid rgba(240,235,226,.25);display:flex;align-items:center;justify-content:center;color:var(--cream);font-size:.65rem;cursor:none;pointer-events:auto;transition:border-color .3s,background .3s}
+.g-arrow:hover{border-color:var(--cream);background:rgba(240,235,226,.08)}
+.g-nav-center{text-align:center}
+.g-counter{font-family:var(--fm);font-size:.42rem;letter-spacing:.12em;color:rgba(240,235,226,.4)}
+.g-viewall{display:block;font-family:var(--fd);font-size:.95rem;font-style:italic;color:var(--cream);margin-top:4px;text-decoration:none;pointer-events:auto;cursor:inherit}
+.g-circle{width:18px;height:18px;border-radius:50%;border:1px solid rgba(240,235,226,.25);margin:8px auto 0;display:flex;align-items:center;justify-content:center;font-size:.45rem;color:rgba(240,235,226,.4);pointer-events:auto;cursor:inherit}
+
+/* ═══ CURSOR ═══ */
+.cur-d{position:fixed;width:7px;height:7px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:999;transform:translate(-999px,-999px);mix-blend-mode:screen}
+.cur-r{position:fixed;width:38px;height:38px;border:1px solid rgba(241,180,151,.2);border-radius:50%;pointer-events:none;z-index:998;transform:translate(-999px,-999px)}
+
+@media(max-width:800px){
+  .cur-d,.cur-r{display:none}
+  body{cursor:auto}
+  .landing-overlay{-webkit-mask-image:none!important;mask-image:none!important}
+  nav{padding:16px 20px}.nav-links{gap:14px}
+  .landing-bottom,.g-nav{padding:0 20px 20px;flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<canvas id="gl"></canvas>
+<div class="landing-overlay" id="overlay"></div>
+
+<nav>
+  <div class="nav-logo">Drift</div>
+  <div class="nav-links">
+    <a href="#">About us <span class="dot"></span></a>
+    <a href="#">Contact <span class="dot"></span></a>
+    <a href="#" class="nav-pill">Our Work</a>
+  </div>
+</nav>
+
+<div class="landing-content" id="lContent">
+  <h1 class="hero-title">Discover what's<br>possible.</h1>
+  <div class="hero-cta"><a href="#" id="ctaBtn">View our work</a></div>
+</div>
+
+<div class="landing-bottom" id="lBottom">
+  <div>
+    <h2>Digital design studio for immersive&nbsp;experiences.</h2>
+    <div class="copy">Drift Studio &copy; 2026</div>
+  </div>
+  <div class="lb-right">
+    <h3>Your Vision: Made Reality</h3>
+    <p>DRIFT is a specialist in creative development, interactive design and 3D web experiences. Your delivery partner for digital projects anywhere in the world.</p>
+  </div>
+</div>
+
+<div class="gallery-ui" id="gUI">
+  <div class="g-center">
+    <div class="g-label">Selected Works</div>
+    <div class="g-title" id="gName">Metamorphosis</div>
+    <div class="g-btn"><a href="#">View Project</a></div>
+  </div>
+  <div class="g-nav">
+    <div class="g-nav-side">
+      <div class="g-arrow" id="prevBtn">&lsaquo;</div>
+      <div><div class="nm" id="prevNm">Void Protocol</div><div class="lbl">Prev</div></div>
+    </div>
+    <div class="g-nav-center">
+      <div class="g-counter" id="gCount">01&middot;05</div>
+      <a href="#" class="g-viewall">View All</a>
+      <div class="g-circle">+</div>
+    </div>
+    <div class="g-nav-side" style="text-align:right;flex-direction:row-reverse">
+      <div class="g-arrow" id="nextBtn">&rsaquo;</div>
+      <div><div class="nm" id="nextNm">Neural Garden</div><div class="lbl">Next</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="cur-d" id="cd"></div>
+<div class="cur-r" id="cr"></div>
+
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js" onerror="document.body.innerHTML='<p style=color:#f0ebe2;padding:60px>Failed to load Three.js from CDN. Check network.</p>'"></script>
+<script>
+/* ══════════════════════════════════════════
+   DRIFT — Full 3D Warehouse Experience
+   ══════════════════════════════════════════ */
+try {
+
+if (typeof THREE === 'undefined') throw new Error('Three.js not loaded');
+
+// Enable custom cursor only after JS confirmed working
+if (window.innerWidth > 800) document.body.style.cursor = 'none';
+
+const ST = { LAND: 0, TRANS: 1, GAL: 2 };
+let state = ST.LAND;
+let mx = -999, my = -999, smx = -999, smy = -999;
+const mob = matchMedia('(max-width:800px)').matches;
+
+/* ═══ PROCEDURAL TEXTURES ═══ */
+function concreteTex(w, h, opts = {}) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  const base = opts.color || '#9a9590';
+
+  x.fillStyle = base;
+  x.fillRect(0, 0, w, h);
+
+  // Grain noise
+  const img = x.getImageData(0, 0, w, h);
+  const d = img.data, gr = opts.grain || 18;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - .5) * gr;
+    d[i] += n; d[i+1] += n; d[i+2] += n;
+  }
+  x.putImageData(img, 0, 0);
+
+  // Formwork lines
+  if (!opts.noForm) {
+    x.strokeStyle = 'rgba(0,0,0,0.055)';
+    x.lineWidth = 1;
+    const sp = h / (opts.fLines || 8);
+    for (let y = sp; y < h; y += sp) {
+      x.beginPath();
+      x.moveTo(0, y + (Math.random()-.5)*3);
+      x.lineTo(w, y + (Math.random()-.5)*3);
+      x.stroke();
+    }
+  }
+
+  // Bolt holes
+  if (!opts.noBolts) {
+    const bs = opts.boltSp || 110;
+    x.fillStyle = 'rgba(45,42,38,0.3)';
+    for (let bx = bs; bx < w; bx += bs)
+      for (let by = bs; by < h; by += bs) {
+        x.beginPath();
+        x.arc(bx + (Math.random()-.5)*10, by + (Math.random()-.5)*10, 2.5, 0, Math.PI*2);
+        x.fill();
+      }
+  }
+
+  // Stains
+  for (let i = 0; i < (opts.stains || 4); i++) {
+    const sx = Math.random()*w, sy = Math.random()*h, sr = 30+Math.random()*70;
+    const sg = x.createRadialGradient(sx, sy, 0, sx, sy, sr);
+    sg.addColorStop(0, `rgba(0,0,0,${.015+Math.random()*.03})`);
+    sg.addColorStop(1, 'transparent');
+    x.fillStyle = sg; x.fillRect(0, 0, w, h);
+  }
+
+  // Water streaks (vertical)
+  if (opts.streaks) {
+    for (let i = 0; i < opts.streaks; i++) {
+      const sx = Math.random() * w;
+      x.strokeStyle = `rgba(0,0,0,${.02+Math.random()*.03})`;
+      x.lineWidth = 1+Math.random()*2;
+      x.beginPath();
+      x.moveTo(sx, Math.random()*h*.3);
+      x.bezierCurveTo(sx+5, h*.4, sx-5, h*.7, sx+2, h);
+      x.stroke();
+    }
+  }
+
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (opts.rep) t.repeat.set(opts.rep[0], opts.rep[1]);
+  return t;
+}
+
+function photoTex(w, h, style) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const x = c.getContext('2d');
+
+  if (style === 'warm') {
+    // Warm copper corridor - like the Burberry photos
+    const g = x.createLinearGradient(0, 0, w*.3, h);
+    g.addColorStop(0, '#5a2a10'); g.addColorStop(.25, '#8B4513');
+    g.addColorStop(.5, '#CD853F'); g.addColorStop(.75, '#A0522D');
+    g.addColorStop(1, '#3a1a08');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+
+    // Vertical light bands (door/corridor feel)
+    x.fillStyle = 'rgba(255,210,160,0.25)';
+    x.fillRect(w*.28, 0, w*.08, h);
+    x.fillStyle = 'rgba(255,200,140,0.2)';
+    x.fillRect(w*.52, 0, w*.12, h);
+    x.fillStyle = 'rgba(255,220,170,0.15)';
+    x.fillRect(w*.38, h*.1, w*.06, h*.8);
+
+    // Warm glow
+    const glow = x.createRadialGradient(w*.45, h*.55, 0, w*.45, h*.55, w*.4);
+    glow.addColorStop(0, 'rgba(255,180,100,0.35)');
+    glow.addColorStop(1, 'transparent');
+    x.fillStyle = glow; x.fillRect(0, 0, w, h);
+
+    // Horizontal wooden lines
+    x.strokeStyle = 'rgba(60,30,10,0.15)'; x.lineWidth = 1;
+    for (let y = 0; y < h; y += 12+Math.random()*8) {
+      x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke();
+    }
+  } else {
+    // Dark dramatic with converging light rays
+    x.fillStyle = '#0e0a06'; x.fillRect(0, 0, w, h);
+
+    // Light rays converging to top center
+    for (let i = 0; i < 12; i++) {
+      const a = (i/12)*Math.PI*.7 + Math.PI*.15;
+      const grad = x.createLinearGradient(w*.5, h*.15, w*.5+Math.cos(a)*w*.6, h);
+      grad.addColorStop(0, `rgba(255,225,170,${.12-i*.008})`);
+      grad.addColorStop(1, 'transparent');
+      x.strokeStyle = grad; x.lineWidth = 2+Math.random()*3;
+      x.beginPath(); x.moveTo(w*.5, h*.15);
+      x.lineTo(w*.5+Math.cos(a)*w*.6, h);
+      x.stroke();
+    }
+
+    // Warm wooden floor area
+    const wood = x.createLinearGradient(0, h*.55, 0, h);
+    wood.addColorStop(0, 'rgba(120,70,30,0)');
+    wood.addColorStop(.4, 'rgba(120,70,30,0.35)');
+    wood.addColorStop(1, 'rgba(80,45,15,0.5)');
+    x.fillStyle = wood; x.fillRect(0, 0, w, h);
+
+    // Bright central point
+    const bp = x.createRadialGradient(w*.5, h*.18, 0, w*.5, h*.18, w*.18);
+    bp.addColorStop(0, 'rgba(255,240,200,0.45)');
+    bp.addColorStop(1, 'transparent');
+    x.fillStyle = bp; x.fillRect(0, 0, w, h);
+
+    // Seat rows (horizontal lines in lower half)
+    x.strokeStyle = 'rgba(100,60,25,0.3)'; x.lineWidth = 1;
+    for (let y = h*.6; y < h; y += 8) {
+      x.beginPath(); x.moveTo(w*.1, y); x.lineTo(w*.9, y); x.stroke();
+    }
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+/* ═══ THREE.JS SETUP ═══ */
+const canvas = document.getElementById('gl');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2));
+R.setSize(innerWidth, innerHeight);
+R.shadowMap.enabled = !mob;
+R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping;
+R.toneMappingExposure = 1.15;
+R.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1918);
+scene.fog = new THREE.Fog(0x201e1c, 20, 55);
+
+const cam = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 100);
+const camLand = { p: new THREE.Vector3(0, 5, 26), l: new THREE.Vector3(0, 4.2, 0) };
+const camGal  = { p: new THREE.Vector3(0, 5, 4),  l: new THREE.Vector3(0, 5, -10) };
+cam.position.copy(camLand.p);
+
+addEventListener('resize', () => {
+  R.setSize(innerWidth, innerHeight);
+  cam.aspect = innerWidth / innerHeight;
+  cam.updateProjectionMatrix();
+});
+
+/* ═══ LIGHTING ═══ */
+scene.add(new THREE.AmbientLight(0xd8d0c4, 0.35));
+
+const sun = new THREE.DirectionalLight(0xffeedd, 2.8);
+sun.position.set(8, 14, 4);
+if (!mob) {
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  const sc = sun.shadow.camera;
+  sc.left = -20; sc.right = 20; sc.top = 20; sc.bottom = -5;
+  sc.near = 0.5; sc.far = 50;
+  sun.shadow.bias = -0.0008;
+}
+scene.add(sun);
+
+const fill = new THREE.PointLight(0xffd4a8, 0.5, 28);
+fill.position.set(0, 6, 20);
+scene.add(fill);
+const accentL = new THREE.PointLight(0xf1b497, 0.7, 18);
+accentL.position.set(0, 4.5, -6);
+scene.add(accentL);
+
+/* ═══ MATERIALS ═══ */
+const matWall = new THREE.MeshStandardMaterial({ map: concreteTex(1024, 1024, { color: '#a09a94', fLines: 10, boltSp: 95, streaks: 4 }), roughness: 0.92, metalness: 0.02 });
+const matWallSide = new THREE.MeshStandardMaterial({ map: concreteTex(1024, 512, { color: '#9a9490', fLines: 8, streaks: 3 }), roughness: 0.9, metalness: 0.02 });
+const matFloor = new THREE.MeshStandardMaterial({ map: concreteTex(1024, 1024, { color: '#585450', grain: 10, noForm: true, noBolts: true, stains: 6 }), roughness: 0.7, metalness: 0.06 });
+const matSteel = new THREE.MeshStandardMaterial({ color: 0x222020, roughness: 0.35, metalness: 0.85 });
+const matGlass = new THREE.MeshStandardMaterial({ color: 0x8ab8d0, transparent: true, opacity: 0.15, roughness: 0.05, metalness: 0.3, side: THREE.DoubleSide });
+
+/* ═══ WAREHOUSE GEOMETRY ═══ */
+const WW = 24, WH = 12, WD = 44;
+const hW = WW/2;
+
+// Floor
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(WW, WD), matFloor);
+floor.rotation.x = -Math.PI/2;
+floor.position.set(0, 0, -WD/2 + 12);
+floor.receiveShadow = true;
+scene.add(floor);
+
+// Back wall
+const bWall = new THREE.Mesh(new THREE.PlaneGeometry(WW, WH), matWall);
+bWall.position.set(0, WH/2, -WD + 12);
+bWall.receiveShadow = true;
+scene.add(bWall);
+
+// Side walls
+[[-1, Math.PI/2], [1, -Math.PI/2]].forEach(([side, rotY]) => {
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(WD, WH), matWallSide.clone());
+  w.rotation.y = rotY;
+  w.position.set(side * hW, WH/2, -WD/2 + 12);
+  w.receiveShadow = true;
+  scene.add(w);
+});
+
+// Front wall with door
+const dW = 5.5, dH = 8.5;
+const wallSh = new THREE.Shape();
+wallSh.moveTo(-hW, 0); wallSh.lineTo(-hW, WH);
+wallSh.lineTo(hW, WH); wallSh.lineTo(hW, 0);
+const hole = new THREE.Path();
+hole.moveTo(-dW/2, 0); hole.lineTo(dW/2, 0);
+hole.lineTo(dW/2, dH); hole.lineTo(-dW/2, dH);
+wallSh.holes.push(hole);
+const fWall = new THREE.Mesh(
+  new THREE.ShapeGeometry(wallSh),
+  new THREE.MeshStandardMaterial({ map: concreteTex(1024, 1024, { color: '#a09a94', fLines: 12, boltSp: 80, streaks: 5 }), roughness: 0.9, metalness: 0.02, side: THREE.DoubleSide })
+);
+fWall.position.set(0, 0, 10);
+fWall.castShadow = true; fWall.receiveShadow = true;
+scene.add(fWall);
+
+// Door frame (lintel + jambs for depth)
+const lintel = new THREE.Mesh(new THREE.BoxGeometry(dW + 0.6, 0.4, 1.2), matSteel);
+lintel.position.set(0, dH + 0.2, 10); lintel.castShadow = true;
+scene.add(lintel);
+[-1, 1].forEach(s => {
+  const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.3, dH, 1.2), matSteel);
+  jamb.position.set(s * (dW/2 + 0.15), dH/2, 10);
+  jamb.castShadow = true;
+  scene.add(jamb);
+});
+
+/* ═══ CEILING STRUCTURE ═══ */
+// Main longitudinal beams (along Z)
+[-hW + 2, hW - 2].forEach(xp => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.7, WD), matSteel);
+  b.position.set(xp, WH - 0.35, -WD/2 + 12);
+  b.castShadow = true;
+  scene.add(b);
+});
+
+// Cross beams (along X)
+for (let z = -WD + 15; z < 14; z += 5) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(WW, 0.45, 0.14), matSteel);
+  b.position.set(0, WH - 0.5, z);
+  b.castShadow = true;
+  scene.add(b);
+}
+
+// Secondary diagonal braces
+for (let z = -WD + 17; z < 12; z += 10) {
+  [-1, 1].forEach(s => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 7), matSteel);
+    b.position.set(s * 5, WH - 1.2, z);
+    b.rotation.set(0.18 * s, 0, 0.12 * s);
+    scene.add(b);
+  });
+}
+
+// Vertical columns at walls
+for (let z = -WD + 17; z < 14; z += 10) {
+  [-1, 1].forEach(s => {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.22, WH, 0.22), matSteel);
+    col.position.set(s * (hW - 0.11), WH/2, z);
+    col.castShadow = true;
+    scene.add(col);
+  });
+}
+
+// Sky plane (above ceiling)
+const sky = new THREE.Mesh(
+  new THREE.PlaneGeometry(WW * 1.5, WD * 1.5),
+  new THREE.MeshBasicMaterial({ color: 0x7eafc4, side: THREE.DoubleSide })
+);
+sky.rotation.x = Math.PI/2;
+sky.position.set(0, WH + 3, -WD/2 + 12);
+scene.add(sky);
+
+// Glass panels between beams
+for (let z = -WD + 14; z < 13; z += 5) {
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(WW - 4, 4.6), matGlass);
+  g.rotation.x = Math.PI/2;
+  g.position.set(0, WH - 0.02, z);
+  scene.add(g);
+}
+
+/* ═══ PHOTO PANELS ═══ */
+const projects = [
+  { name: 'Metamorphosis', prev: 'Void Protocol', next: 'Neural Garden' },
+  { name: 'Neural Garden', prev: 'Metamorphosis', next: 'Synth Wave' },
+  { name: 'Synth Wave', prev: 'Neural Garden', next: 'Luminance' },
+  { name: 'Luminance', prev: 'Synth Wave', next: 'Void Protocol' },
+  { name: 'Void Protocol', prev: 'Luminance', next: 'Metamorphosis' },
+];
+let pIdx = 0;
+
+const lPhoto = new THREE.Mesh(
+  new THREE.PlaneGeometry(4.8, 6),
+  new THREE.MeshBasicMaterial({ map: photoTex(640, 800, 'warm') })
+);
+lPhoto.position.set(-3.8, 5, -5);
+lPhoto.rotation.y = 0.2;
+lPhoto.castShadow = true;
+scene.add(lPhoto);
+
+const rPhoto = new THREE.Mesh(
+  new THREE.PlaneGeometry(4.5, 5.5),
+  new THREE.MeshBasicMaterial({ map: photoTex(640, 800, 'dark') })
+);
+rPhoto.position.set(3.8, 5.3, -3);
+rPhoto.rotation.y = -0.15;
+rPhoto.castShadow = true;
+scene.add(rPhoto);
+
+/* ═══ DUST PARTICLES ═══ */
+const dCnt = mob ? 40 : 140;
+const dGeo = new THREE.BufferGeometry();
+const dPos = new Float32Array(dCnt * 3);
+for (let i = 0; i < dCnt; i++) {
+  dPos[i*3] = (Math.random()-.5) * WW;
+  dPos[i*3+1] = Math.random() * WH;
+  dPos[i*3+2] = -WD + 12 + Math.random() * WD;
+}
+dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+scene.add(new THREE.Points(dGeo, new THREE.PointsMaterial({
+  color: 0xd8d0c4, size: 0.04, transparent: true, opacity: 0.25,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+})));
+
+/* ═══ HORIZONTAL LEDGE (mid-wall detail) ═══ */
+const ledge = new THREE.Mesh(new THREE.BoxGeometry(WW + 0.5, 0.12, 0.25), matSteel);
+ledge.position.set(0, WH * 0.42, -WD + 12.12);
+scene.add(ledge);
+
+/* ═══ MOUSE & CURSOR ═══ */
+const cdEl = document.getElementById('cd');
+const crEl = document.getElementById('cr');
+const overlay = document.getElementById('overlay');
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+/* ═══ UI REFS ═══ */
+const lContent = document.getElementById('lContent');
+const lBottom = document.getElementById('lBottom');
+const gUI = document.getElementById('gUI');
+
+/* ═══ PROJECTS NAV ═══ */
+function setProj(idx) {
+  pIdx = ((idx % projects.length) + projects.length) % projects.length;
+  const p = projects[pIdx];
+  document.getElementById('gName').textContent = p.name;
+  document.getElementById('prevNm').textContent = p.prev;
+  document.getElementById('nextNm').textContent = p.next;
+  document.getElementById('gCount').innerHTML = `0${pIdx+1}&middot;0${projects.length}`;
+}
+document.getElementById('prevBtn').addEventListener('click', () => setProj(pIdx - 1));
+document.getElementById('nextBtn').addEventListener('click', () => setProj(pIdx + 1));
+
+/* ═══ TRANSITION ═══ */
+let tStart = 0;
+const TDUR = 3.5;
+
+document.getElementById('ctaBtn').addEventListener('click', e => {
+  e.preventDefault();
+  if (state !== ST.LAND) return;
+  state = ST.TRANS;
+  tStart = performance.now() / 1000;
+  lContent.classList.add('hidden');
+  lBottom.classList.add('hidden');
+  setTimeout(() => overlay.classList.add('hidden'), 150);
+});
+
+// Easing: slow start → fast middle → slow end
+function tEase(t) {
+  if (t < 0.25) return 2 * t * t * 0.25;
+  if (t < 0.75) return 0.125 + (t - 0.25) * 1.5;
+  const r = (t - 0.75) / 0.25;
+  return 0.875 + 0.125 * (1 - (1 - r) * (1 - r));
+}
+
+/* ═══ ANIMATION LOOP ═══ */
+const clock = new THREE.Clock();
+const cPos = new THREE.Vector3();
+const cLook = new THREE.Vector3();
+let coX = 0, coY = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  const now = performance.now() / 1000;
+
+  // Camera state
+  if (state === ST.LAND) {
+    cPos.copy(camLand.p);
+    cLook.copy(camLand.l);
+    cPos.y += Math.sin(t * 0.3) * 0.08;
+  } else if (state === ST.TRANS) {
+    const p = Math.min((now - tStart) / TDUR, 1);
+    const ep = tEase(p);
+    cPos.lerpVectors(camLand.p, camGal.p, ep);
+    cLook.lerpVectors(camLand.l, camGal.l, ep);
+    if (p >= 1) { state = ST.GAL; gUI.classList.add('visible'); }
+  } else {
+    cPos.copy(camGal.p);
+    cLook.copy(camGal.l);
+    cPos.y += Math.sin(t * 0.25) * 0.04;
+  }
+
+  // Mouse parallax
+  const mxN = mx > -500 ? (mx / innerWidth - .5) : 0;
+  const myN = mx > -500 ? (my / innerHeight - .5) : 0;
+  const pStr = state === ST.GAL ? 4.5 : (state === ST.TRANS ? 2 : 0.4);
+  coX += (mxN * pStr - coX) * 0.035;
+  coY += (-myN * pStr * 0.45 - coY) * 0.035;
+
+  cam.position.set(cPos.x + coX, cPos.y + coY, cPos.z);
+  cam.lookAt(cLook.x + coX * 0.25, cLook.y + coY * 0.25, cLook.z);
+
+  // Cursor
+  if (!mob) {
+    smx += (mx - smx) * 0.09;
+    smy += (my - smy) * 0.09;
+    cdEl.style.transform = `translate3d(${mx-3.5}px,${my-3.5}px,0)`;
+    crEl.style.transform = `translate3d(${smx-19}px,${smy-19}px,0)`;
+
+    // Blob reveal mask
+    if (state === ST.LAND) {
+      const bw = 190 + Math.sin(t * 0.6) * 35 + Math.sin(t * 1.4) * 18;
+      const bh = 190 + Math.sin(t * 0.45 + 1) * 30 + Math.cos(t * 1.15) * 22;
+      overlay.style.setProperty('--mx', smx + 'px');
+      overlay.style.setProperty('--my', smy + 'px');
+      overlay.style.setProperty('--bw', bw + 'px');
+      overlay.style.setProperty('--bh', bh + 'px');
+    }
+  }
+
+  // Dust
+  const dp = dGeo.attributes.position.array;
+  for (let i = 0; i < dCnt; i++) {
+    dp[i*3] += Math.sin(t * .08 + i) * .0008;
+    dp[i*3+1] += Math.cos(t * .06 + i * 1.3) * .0008;
+    dp[i*3+2] += Math.sin(t * .1 + i * .7) * .0004;
+  }
+  dGeo.attributes.position.needsUpdate = true;
+
+  // Photo panels float
+  lPhoto.position.y = 5 + Math.sin(t * 0.35) * 0.06;
+  lPhoto.rotation.y = 0.2 + Math.sin(t * 0.25) * 0.008;
+  rPhoto.position.y = 5.3 + Math.sin(t * 0.3 + 1) * 0.05;
+  rPhoto.rotation.y = -0.15 + Math.cos(t * 0.2) * 0.008;
+
+  R.render(scene, cam);
+}
+animate();
+
+} catch(err) {
+  document.body.style.cursor = 'auto';
+  document.body.innerHTML = '<div style="color:#f0ebe2;font-family:sans-serif;padding:60px;max-width:600px;margin:0 auto"><h1 style="font-size:2rem;margin-bottom:16px">DRIFT</h1><p style="color:#999;line-height:1.6">Error loading 3D scene:<br><code style="color:#f1b497">' + err.message + '</code></p><p style="color:#666;margin-top:16px;font-size:0.8rem">Stack: ' + (err.stack || '').slice(0, 300) + '</p></div>';
+  console.error('DRIFT init error:', err);
+}
+</script>
+</body>
+</html>
